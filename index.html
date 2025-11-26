@@ -3,1008 +3,715 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>短除式練習工具</title>
+    <title>短除法求最大公因數練習</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: 'Microsoft JhengHei', Arial, sans-serif;
-        }
+        /* 使用 Inter 字體 */
         body {
-            background-color: #f5f5f5;
-            margin: 0;
-            padding: 20px;
-            color: #333;
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
         }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            position: relative;
-        }
-        /* 側邊欄導航 */
-        .sidebar {
-            position: fixed;
-            left: -300px;
-            top: 0;
-            width: 280px;
-            height: 100vh;
-            background-color: white;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-            transition: left 0.3s ease;
-            z-index: 1000;
-            padding: 20px;
-            overflow-y: auto;
-        }
-        .sidebar.active {
-            left: 0;
-        }
-        .sidebar-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
+
+        /* 倒 L 形的視覺效果 */
+        .division-step {
+            display: flex;
+            align-items: center;
             width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.5);
-            z-index: 999;
+            padding-left: 1rem; /* pl-4 */
         }
-        .sidebar-overlay.active {
-            display: block;
-        }
-        .sidebar-header {
+
+        .divisor-box {
+            width: 4rem; /* w-16 */
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #3498db;
-        }
-        .close-sidebar {
-            background: none;
-            border: none;
-            font-size: 1.5em;
-            cursor: pointer;
-            color: #666;
-        }
-        .sidebar-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .sidebar-btn {
-            padding: 12px 20px;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1em;
-            transition: background-color 0.3s;
-            text-align: left;
-        }
-        .sidebar-btn:hover {
-            background-color: #2980b9;
-        }
-        .sidebar-btn.active {
-            background-color: #2c3e50;
-        }
-        .menu-btn {
-            background: none;
-            border: 2px solid #3498db;
-            color: #3498db;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1em;
-            transition: all 0.3s;
-        }
-        .menu-btn:hover {
-            background-color: #3498db;
-            color: white;
-        }
-        h1 {
-            color: #2c3e50;
-            text-align: center;
-            margin: 0 0 20px 0;
-            font-size: 1.8em;
-        }
-        .page {
-            display: none;
-        }
-        .page.active {
-            display: block;
-        }
-        /* 並排布局 */
-        .main-content {
-            display: flex;
-            gap: 30px;
-            align-items: flex-start;
-        }
-        .division-section {
-            flex: 1;
-            min-width: 300px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .input-section {
-            flex: 1;
-            min-width: 280px;
-        }
-        .problem-section {
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        .numbers {
-            font-size: 1.2em;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-        /* 左側垂直按鈕組 */
-        .control-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            width: 150px;
-            margin-right: 20px;
-        }
-        .control-btn {
-            padding: 12px 16px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.9em;
-            transition: background-color 0.3s;
-            width: 100%;
-            text-align: center;
-        }
-        .primary-btn {
-            background-color: #3498db;
-            color: white;
-        }
-        .primary-btn:hover {
-            background-color: #2980b9;
-        }
-        .success-btn {
-            background-color: #27ae60;
-            color: white;
-        }
-        .success-btn:hover {
-            background-color: #219a52;
-        }
-        .warning-btn {
-            background-color: #f39c12;
-            color: white;
-        }
-        .warning-btn:hover {
-            background-color: #e67e22;
-        }
-        .submit-btn {
-            background-color: #9b59b6;
-            color: white;
-        }
-        .submit-btn:hover {
-            background-color: #8e44ad;
-        }
-        .division-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 20px 0;
-        }
-        .division-row {
-            display: flex;
-            align-items: center;
-            margin-bottom: 3px;
-        }
-        .divisor {
-            width: 35px;
-            height: 35px;
-            border: 2px solid transparent;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
             justify-content: center;
-            margin-right: 8px;
-            font-weight: bold;
-            background-color: transparent;
-            font-size: 1em;
-        }
-        .divisor.current {
-            border-color: #ffc107;
-            background-color: #fff3cd;
-        }
-        /* L型邊框的除法符號 */
-        .division-symbol {
-            position: relative;
-            width: 100px;
-            height: 35px;
-            display: flex;
             align-items: center;
-            justify-content: space-around;
             font-weight: bold;
-            font-size: 0.9em;
+            font-size: 1.25rem;
+            color: #1f2937;
         }
-        .division-symbol.l-shape {
-            border-left: 2px solid #3498db;
-            border-bottom: 2px solid #3498db;
-        }
-        .division-symbol.current {
-            border-left: 2px solid #ffc107;
-            border-bottom: 2px solid #ffc107;
-            background-color: #fff3cd;
-        }
-        .division-symbol.final {
-            border: none; /* 最後一行無邊框 */
-        }
-        .current-row {
-            background-color: #fff3cd;
-            padding: 3px;
-            border-radius: 5px;
-        }
-        .completed-row {
-            background-color: #f8f9fa;
-            padding: 3px;
-            border-radius: 5px;
-        }
-        /* 計算機樣式 */
-        .calculator-input {
+
+        .quotient-row {
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
+            gap: 1rem; /* space-x-4 */
+            padding-bottom: 0.5rem; /* pb-2 */
+            padding-left: 1rem; /* pl-4 */
+            border-left: 2px solid #6366f1; /* border-l-2 border-indigo-500 */
+            width: fit-content;
         }
-        .input-display {
-            width: 160px;
-            height: 40px;
-            border: 2px solid #3498db;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3em;
-            font-weight: bold;
-            background-color: #f8f9fa;
+
+        .active-row {
+            border-bottom: 2px solid #6366f1; /* border-b-2 border-indigo-500 */
         }
-        .calculator-keypad {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            max-width: 160px;
-        }
-        .calc-btn {
-            width: 48px;
-            height: 40px;
-            border: 2px solid #3498db;
-            border-radius: 6px;
-            background-color: white;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+
+        .input-field {
+            width: 4rem;
+            text-align: center;
+            border: 2px solid #a5b4fc;
+            border-radius: 0.375rem;
+            padding: 0.25rem;
             transition: all 0.2s;
+            cursor: pointer; /* 提示可點擊 */
+            background-color: white;
         }
-        .calc-btn:hover {
-            background-color: #3498db;
-            color: white;
+
+        /* 移除輸入框的上下箭頭 (Spinners) */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
         }
-        .calc-btn:active {
-            transform: scale(0.95);
+        input[type=number] {
+            -moz-appearance: textfield; /* Firefox */
         }
-        .calc-btn.number {
-            background-color: #ecf0f1;
+
+        /* 自定義選取狀態樣式 (替代原生的 :focus) */
+        .input-selected {
+            border-color: #4f46e5 !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.4) !important;
+            background-color: #eef2ff !important;
         }
-        .calc-btn.control {
-            background-color: #e74c3c;
-            color: white;
-            border-color: #c0392b;
+
+        .completed-divisor {
+            color: #4f46e5;
+            background-color: #e0e7ff;
+            border-radius: 9999px;
+            padding: 0.25rem 0.5rem;
         }
-        .calc-btn.control:hover {
-            background-color: #c0392b;
-        }
-        .calc-btn.submit {
-            background-color: #27ae60;
-            color: white;
-            border-color: #219a52;
-        }
-        .calc-btn.submit:hover {
-            background-color: #219a52;
-        }
-        .no-divisor-btn {
-            background-color: #9b59b6;
-            color: white;
-            border-color: #8e44ad;
-            width: 120px;
-            height: 40px;
-            border: 2px solid #9b59b6;
-            border-radius: 6px;
-            font-size: 0.85em;
+
+        /* 數字鍵盤樣式 */
+        .keypad-btn {
+            padding: 0.75rem;
+            font-size: 1.5rem;
             font-weight: bold;
+            border-radius: 0.5rem;
+            background-color: #e5e7eb; /* gray-200 */
+            color: #1f2937; /* gray-800 */
+            transition: background-color 0.1s, transform 0.1s;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            user-select: none; /* 防止選取文字 */
+            touch-action: manipulation; /* 優化觸控反應 */
         }
-        .no-divisor-btn:hover {
-            background-color: #8e44ad;
+        .keypad-btn:hover {
+            background-color: #d1d5db; /* gray-300 */
         }
-        .feedback {
-            margin-top: 15px;
-            padding: 8px;
-            border-radius: 5px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 0.9em;
-            width: 100%;
-            max-width: 300px;
+        .keypad-btn:active {
+            transform: scale(0.98);
         }
-        .correct {
-            background-color: #d4edda;
-            color: #155724;
+        .keypad-btn.action-btn {
+            background-color: #6366f1; /* indigo-500 */
+            color: white;
+            font-size: 1.1rem;
         }
-        .incorrect {
-            background-color: #f8d7da;
-            color: #721c24;
+        .keypad-btn.action-btn:hover {
+            background-color: #4f46e5; /* indigo-600 */
         }
-        .steps {
-            margin-top: 15px;
-            width: 100%;
-        }
-        .step {
-            margin-bottom: 8px;
-            padding: 8px;
-            background-color: #f8f9fa;
-            border-left: 4px solid #3498db;
-            font-size: 0.9em;
-        }
-        .input-note {
-            font-size: 0.8em;
-            color: #666;
-            margin-top: 5px;
-            text-align: center;
-        }
-        .explanation {
-            background-color: #e8f4f8;
-            padding: 20px;
-            border-radius: 5px;
-            line-height: 1.6;
-        }
-        /* 響應式設計 */
-        @media (max-width: 768px) {
-            .main-content {
-                flex-direction: column;
-            }
-            .division-section, .input-section {
-                min-width: 100%;
-            }
-            .control-buttons {
-                flex-direction: row;
-                flex-wrap: wrap;
-                width: 100%;
-                margin-right: 0;
-                margin-bottom: 20px;
-            }
-            .control-btn {
-                width: auto;
-                flex: 1;
-                min-width: 120px;
-            }
+        
+        /* 特別針對 Check 按鈕縮小字體 */
+        .keypad-btn.check-btn {
+            font-size: 0.9rem !important; /* 強制縮小字體 */
         }
     </style>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7680141226901407"
-     crossorigin="anonymous"></script>
 </head>
-<body>
-    <div class="container">
-        <!-- 側邊欄導航 -->
-        <div class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <h3>導航選單</h3>
-                <button class="close-sidebar" id="closeSidebar">×</button>
-            </div>
-            <div class="sidebar-buttons">
-                <button class="sidebar-btn active" data-page="practice">練習短除法</button>
-                <button class="sidebar-btn" data-page="explanation">什麼是短除法？</button>
-            </div>
-        </div>
-        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+<body class="p-4 sm:p-8">
 
-        <!-- 頁面頭部 -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <button class="menu-btn" id="menuBtn">☰ 選單</button>
-            <h1>短除式練習工具</h1>
-            <div style="width: 80px;"></div> <!-- 平衡佈局 -->
-        </div>
-        
-        <!-- 練習頁面 -->
-        <div id="practice-page" class="page active">
-            <div class="problem-section">
-                <div class="numbers">
-                    請找出 <span id="num1">24</span> 和 <span id="num2">36</span> 的最大公因數
-                </div>
-            </div>
+    <div id="app" class="max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-xl shadow-2xl">
+        <h1 class="text-3xl font-extrabold text-indigo-700 mb-6 text-center">
+            短除法求最大公因數練習
+        </h1>
+
+        <!-- 控制區：包含難度選擇 -->
+        <div id="controls" class="flex flex-col gap-4 mb-6">
             
-            <div class="main-content">
-                <!-- 左側：垂直控制按鈕 -->
-                <div class="control-buttons">
-                    <button id="newProblem" class="control-btn primary-btn">新題目</button>
-                    <button id="resetProblem" class="control-btn warning-btn">重置題目</button>
-                    <button id="showAnswer" class="control-btn success-btn">顯示答案</button>
-                </div>
-                
-                <!-- 中間：短除式顯示 -->
-                <div class="division-section">
-                    <div class="division-container" id="divisionArea">
-                        <!-- 短除式將在這裡動態生成 -->
-                    </div>
-                    
-                    <!-- 即時操作反饋 -->
-                    <div class="feedback" id="feedback"></div>
-                    
-                    <div class="steps" id="stepsArea">
-                        <h3>計算步驟：</h3>
-                        <div id="stepsList"></div>
-                    </div>
-                </div>
-                
-                <!-- 右側：計算機輸入 -->
-                <div class="input-section">
-                    <div class="calculator-input">
-                        <div class="input-display" id="inputDisplay">0</div>
-                        
-                        <div class="calculator-keypad">
-                            <div class="calc-btn number" data-number="1">1</div>
-                            <div class="calc-btn number" data-number="2">2</div>
-                            <div class="calc-btn number" data-number="3">3</div>
-                            <div class="calc-btn number" data-number="4">4</div>
-                            <div class="calc-btn number" data-number="5">5</div>
-                            <div class="calc-btn number" data-number="6">6</div>
-                            <div class="calc-btn number" data-number="7">7</div>
-                            <div class="calc-btn number" data-number="8">8</div>
-                            <div class="calc-btn number" data-number="9">9</div>
-                            <div class="calc-btn control" id="clearBtn">C</div>
-                            <div class="calc-btn number" data-number="0">0</div>
-                            <div class="calc-btn control" id="backspaceBtn">⌫</div>
-                        </div>
-                        
-                        <div style="display: flex; gap: 8px; margin-top: 8px; align-items: center; justify-content: center;">
-                            <div class="no-divisor-btn" id="noDivisorBtn">已沒有合適除數</div>
-                            <div class="calc-btn submit" id="submitDivisor">確認除數</div>
-                        </div>
-                    </div>
-                    
-                    <div class="input-note">
-                        輸入能同時整除兩個數的數字
-                    </div>
-                </div>
+            <!-- 第一排：難度選擇 -->
+            <div class="flex items-center space-x-2 bg-gray-100 p-2 rounded-lg self-start">
+                <label for="difficulty-select" class="font-semibold text-gray-700">難度：</label>
+                <select id="difficulty-select" class="border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 py-1 pl-2 pr-8 text-sm">
+                    <option value="easy">初級 (10-50, 簡單因數)</option>
+                    <option value="medium" selected>中級 (20-100, 進階)</option>
+                    <option value="hard">高級 (50-200, 挑戰)</option>
+                </select>
+            </div>
+
+            <!-- 第二排：操作按鈕 -->
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <button id="generate-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg transition shadow-md">
+                    產生新題目
+                </button>
+                <button id="reset-btn" class="flex-1 bg-yellow-700 hover:bg-yellow-800 text-white font-semibold py-3 px-4 rounded-lg transition shadow-md">
+                    重置此題
+                </button>
+                <button id="check-btn" disabled class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition shadow-md disabled:opacity-50">
+                    檢查這一步
+                </button>
+                <button id="hint-btn" disabled class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-4 rounded-lg transition shadow-md disabled:opacity-50">
+                    顯示答案
+                </button>
             </div>
         </div>
-        
-        <!-- 說明頁面 -->
-        <div id="explanation-page" class="page">
-            <div class="explanation">
-                <h3>什麼是短除法？</h3>
-                <p>短除法是一種用來求兩個或多個數的<b>最大公因數 (H.C.F.)</b> 和<b>最小公倍數 (L.C.M.)</b> 的方法。</p>
+
+        <div id="problem-display" class="mb-8 p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-lg">
+            <p class="text-lg font-medium text-indigo-800">
+                目前題目：找出 <span id="num-a" class="font-bold">--</span> 和 <span id="num-b" class="font-bold">--</span> 的最大公因數 (HCF)。
+            </p>
+        </div>
+
+        <!-- 主要內容區：左右佈局 -->
+        <div class="flex flex-col md:flex-row gap-6">
+            
+            <!-- 左側：練習區塊 -->
+            <div class="flex-1 border border-gray-200 p-4 rounded-lg bg-gray-50 min-h-[400px]">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">短除法步驟</h2>
                 
-                <h4>標準格式：</h4>
-                <pre style="text-align: center; background: white; padding: 15px; border-radius: 5px;">
-  2 │ 24   36
-  2 │ 12   18
-  3 │  6    9
-       2    3
-                </pre>
-                
-                <h4>計算步驟：</h4>
-                <ol>
-                    <li>將兩個數字並排寫在右邊</li>
-                    <li>用能同時整除這兩個數的數字去除（可以是質數或合成數）</li>
-                    <li>將得到的商寫在下一行</li>
-                    <li>重複步驟2-3，直到兩個數互質為止</li>
-                    <li>點擊"已沒有合適除數"按鈕來結束</li>
-                    <li>所有除數的乘積就是最大公因數</li>
-                </ol>
-                
-                <h4>計算完成：</h4>
-                <p>當兩個數<b>互質</b>（最大公因數為1）時停止計算。請點擊"已沒有合適除數"按鈕。</p>
-                
-                <h4>最大公因數計算：</h4>
-                <p>所有除數相乘 = 2 × 2 × 3 = <b>12</b></p>
-                
-                <h4>使用技巧：</h4>
-                <ul>
-                    <li>可以先用較小的質數（2, 3, 5...）逐步計算</li>
-                    <li>也可以直接使用較大的合成數來減少步驟</li>
-                    <li>例如：用 6 同時除 24 和 36，比用 2 和 3 分兩步更快</li>
-                    <li>當你認為兩個數互質時，點擊"已沒有合適除數"按鈕</li>
-                </ul>
-                
-                <h4>什麼是互質？</h4>
-                <p>兩個數互質表示它們除了1以外沒有其他公因數。例如：15 和 28 就是互質的。</p>
+                <div id="division-area" class="flex flex-col items-start min-h-[150px]">
+                    <!-- 動態生成的短除法步驟將會放在這裡 -->
+                </div>
+
+                <!-- HCF 結果顯示 -->
+                <div id="result-area" class="mt-6 p-3 bg-white rounded-lg border border-green-300 hidden">
+                    <p id="feedback-message" class="text-lg font-bold text-center"></p>
+                    <p class="text-sm text-gray-600 text-center mt-1">最大公因數 (HCF) 為：<span id="final-gcd" class="text-green-600 text-xl font-extrabold"></span></p>
+                </div>
+
+                <!-- 錯誤/提示訊息 (放在這裡以免影響右側佈局) -->
+                <div id="feedback" class="mt-4 p-3 rounded-lg text-center font-medium transition-all duration-300 opacity-0 h-0 overflow-hidden"></div>
             </div>
+
+            <!-- 右側：數字輸入鍵盤 -->
+            <div class="w-full md:w-72 flex-shrink-0">
+                <div class="p-4 bg-white rounded-xl shadow-inner border border-gray-200 sticky top-4">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3 text-center">數字輸入</h3>
+                    <div id="keypad" class="grid grid-cols-3 gap-2">
+                        <!-- 鍵盤按鈕將由 JavaScript 渲染 -->
+                    </div>
+                    <div class="mt-4 text-sm text-gray-500 text-center">
+                        <p>請點擊左側輸入框後<br>使用此鍵盤輸入數字</p>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
-    <script>
-        // 初始化變數
-        let num1, num2;
-        let currentNum1, currentNum2;
-        let divisors = [];
-        let steps = [];
-        let currentInput = '0';
-        let calculationComplete = false;
+    <script type="module">
+        // JavaScript 核心邏輯
         
-        // DOM 元素
-        const num1Element = document.getElementById('num1');
-        const num2Element = document.getElementById('num2');
-        const divisionArea = document.getElementById('divisionArea');
-        const inputDisplay = document.getElementById('inputDisplay');
-        const clearBtn = document.getElementById('clearBtn');
-        const backspaceBtn = document.getElementById('backspaceBtn');
-        const submitDivisor = document.getElementById('submitDivisor');
-        const noDivisorBtn = document.getElementById('noDivisorBtn');
-        const feedback = document.getElementById('feedback');
-        const stepsList = document.getElementById('stepsList');
-        const newProblemButton = document.getElementById('newProblem');
-        const showAnswerButton = document.getElementById('showAnswer');
-        const resetButton = document.getElementById('resetProblem');
-        const menuBtn = document.getElementById('menuBtn');
-        const sidebar = document.getElementById('sidebar');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
-        const closeSidebar = document.getElementById('closeSidebar');
-        const sidebarButtons = document.querySelectorAll('.sidebar-btn');
-        const pages = document.querySelectorAll('.page');
+        let currentProblem = {
+            numA: 0,
+            numB: 0,
+            solutionSteps: [],
+            currentStepIndex: 0,
+        };
         
-        // 質數池 (7或以下的質數)
-        const primePool = [2, 3, 5, 7];
-        
-        // 初始化頁面
-        function init() {
-            generateProblem();
-            renderDivision();
-            updateSteps();
-            setupCalculator();
-            setupNavigation();
+        // 用來記錄當前使用者點擊了哪個輸入框
+        let activeInputId = null; 
+
+        const DOMElements = {
+            numA: document.getElementById('num-a'),
+            numB: document.getElementById('num-b'),
+            divisionArea: document.getElementById('division-area'),
+            generateBtn: document.getElementById('generate-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            checkBtn: document.getElementById('check-btn'),
+            hintBtn: document.getElementById('hint-btn'),
+            feedback: document.getElementById('feedback'),
+            resultArea: document.getElementById('result-area'),
+            feedbackMessage: document.getElementById('feedback-message'),
+            finalGCD: document.getElementById('final-gcd'),
+            keypad: document.getElementById('keypad'),
+            difficultySelect: document.getElementById('difficulty-select'), // 新增
+        };
+
+        // --- 核心數學函數 ---
+
+        function findGCD(a, b) {
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            return a;
         }
-        
-        // 設置側邊欄導航
-        function setupNavigation() {
-            menuBtn.addEventListener('click', () => {
-                sidebar.classList.add('active');
-                sidebarOverlay.classList.add('active');
-            });
-            
-            closeSidebar.addEventListener('click', () => {
-                sidebar.classList.remove('active');
-                sidebarOverlay.classList.remove('active');
-            });
-            
-            sidebarOverlay.addEventListener('click', () => {
-                sidebar.classList.remove('active');
-                sidebarOverlay.classList.remove('active');
-            });
-            
-            sidebarButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const targetPage = btn.getAttribute('data-page');
-                    
-                    // 更新按鈕狀態
-                    sidebarButtons.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    
-                    // 顯示對應頁面
-                    pages.forEach(page => page.classList.remove('active'));
-                    document.getElementById(`${targetPage}-page`).classList.add('active');
-                    
-                    // 關閉側邊欄
-                    sidebar.classList.remove('active');
-                    sidebarOverlay.classList.remove('active');
-                });
-            });
-        }
-        
-        // 設置計算機功能
-        function setupCalculator() {
-            // 數字按鈕
-            document.querySelectorAll('.calc-btn.number').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (calculationComplete) return;
-                    const number = btn.getAttribute('data-number');
-                    if (currentInput === '0') {
-                        currentInput = number;
-                    } else {
-                        currentInput += number;
-                    }
-                    updateDisplay();
-                });
-            });
-            
-            // 清除按鈕
-            clearBtn.addEventListener('click', () => {
-                if (calculationComplete) return;
-                currentInput = '0';
-                updateDisplay();
-            });
-            
-            // 退格按鈕
-            backspaceBtn.addEventListener('click', () => {
-                if (calculationComplete) return;
-                if (currentInput.length > 1) {
-                    currentInput = currentInput.slice(0, -1);
-                } else {
-                    currentInput = '0';
+
+        function findSmallestCommonFactor(a, b) {
+            const limit = Math.min(a, b);
+            for (let i = 2; i <= limit; i++) {
+                if (a % i === 0 && b % i === 0) {
+                    return i;
                 }
-                updateDisplay();
-            });
-            
-            // 確認按鈕
-            submitDivisor.addEventListener('click', checkDivisor);
-            
-            // 已沒有合適除數按鈕
-            noDivisorBtn.addEventListener('click', noDivisor);
-        }
-        
-        // 更新顯示
-        function updateDisplay() {
-            inputDisplay.textContent = currentInput;
-        }
-        
-        // 生成新題目 - 使用質數相乘策略
-        function generateProblem() {
-            // 隨機選擇1-3個共享質因數
-            const sharedPrimeCount = Math.floor(Math.random() * 3) + 1; // 1-3個
-            const sharedPrimes = [];
-            
-            // 隨機選擇共享質因數（允許重複）
-            for (let i = 0; i < sharedPrimeCount; i++) {
-                const randomIndex = Math.floor(Math.random() * primePool.length);
-                sharedPrimes.push(primePool[randomIndex]);
             }
-            
-            // 計算共享質因數的乘積
-            let sharedProduct = 1;
-            sharedPrimes.forEach(prime => {
-                sharedProduct *= prime;
-            });
-            
-            // 為兩個數字分別選擇不同的額外質因數
-            let extraPrime1, extraPrime2;
-            do {
-                // 隨機選擇額外質因數（允許重複使用質數池中的質數）
-                const randomIndex1 = Math.floor(Math.random() * primePool.length);
-                const randomIndex2 = Math.floor(Math.random() * primePool.length);
-                extraPrime1 = primePool[randomIndex1];
-                extraPrime2 = primePool[randomIndex2];
-            } while (extraPrime1 === extraPrime2); // 確保兩個額外質因數不同
-            
-            // 計算最終數字
-            num1 = sharedProduct * extraPrime1;
-            num2 = sharedProduct * extraPrime2;
-            
-            // 重置變數
-            currentNum1 = num1;
-            currentNum2 = num2;
-            divisors = [];
-            steps = [];
-            currentInput = '0';
-            calculationComplete = false;
-            
-            // 更新顯示
-            num1Element.textContent = num1;
-            num2Element.textContent = num2;
-            updateDisplay();
-            
-            // 清除反饋
-            feedback.textContent = '';
-            feedback.className = 'feedback';
-            
-            // 重新渲染短除式
-            renderDivision();
-            updateSteps();
+            return 1;
         }
-        
-        // 渲染短除式函數 - 修正為L型邊框
-        function renderDivision() {
-            divisionArea.innerHTML = '';
-            
-            let currentDividend1 = num1;
-            let currentDividend2 = num2;
-            
-            // 顯示所有已完成步驟
-            for (let i = 0; i < steps.length; i++) {
-                const step = steps[i];
+
+        function calculateShortDivisionSteps(a, b) {
+            const steps = [];
+            let A = a;
+            let B = b;
+
+            while (true) {
+                let commonFactor = findSmallestCommonFactor(A, B);
                 
-                // 顯示除數和被除數行
-                const divisorRow = document.createElement('div');
-                divisorRow.className = 'division-row';
-                
-                const divisorElement = document.createElement('div');
-                divisorElement.className = 'divisor';
-                divisorElement.textContent = step.divisor;
-                
-                const divisionSymbol = document.createElement('div');
-                divisionSymbol.className = 'division-symbol l-shape';
-                
-                const num1Span = document.createElement('span');
-                num1Span.textContent = currentDividend1;
-                
-                const num2Span = document.createElement('span');
-                num2Span.textContent = currentDividend2;
-                
-                divisionSymbol.appendChild(num1Span);
-                divisionSymbol.appendChild(num2Span);
-                
-                divisorRow.appendChild(divisorElement);
-                divisorRow.appendChild(divisionSymbol);
-                
-                divisionArea.appendChild(divisorRow);
-                
-                // 更新當前被除數為商，用於下一步
-                currentDividend1 = step.quotient1;
-                currentDividend2 = step.quotient2;
-            }
-            
-            // 總是顯示最後一行（包含當前數字）
-            const lastRow = document.createElement('div');
-            
-            if (!calculationComplete) {
-                // 計算未完成：顯示問號和黃色背景
-                lastRow.className = 'division-row current-row';
-                
-                const divisorElement = document.createElement('div');
-                divisorElement.className = 'divisor current';
-                divisorElement.textContent = '?';
-                
-                const divisionSymbol = document.createElement('div');
-                divisionSymbol.className = 'division-symbol current';
-                
-                const num1Span = document.createElement('span');
-                num1Span.textContent = currentDividend1;
-                
-                const num2Span = document.createElement('span');
-                num2Span.textContent = currentDividend2;
-                
-                divisionSymbol.appendChild(num1Span);
-                divisionSymbol.appendChild(num2Span);
-                
-                lastRow.appendChild(divisorElement);
-                lastRow.appendChild(divisionSymbol);
-            } else {
-                // 計算完成：顯示空白除數和正常背景，最後一行無邊框
-                lastRow.className = 'division-row completed-row';
-                
-                const divisorElement = document.createElement('div');
-                divisorElement.className = 'divisor';
-                divisorElement.textContent = '';
-                
-                const divisionSymbol = document.createElement('div');
-                divisionSymbol.className = 'division-symbol final'; // 最後一行無邊框
-                
-                const num1Span = document.createElement('span');
-                num1Span.textContent = currentDividend1;
-                
-                const num2Span = document.createElement('span');
-                num2Span.textContent = currentDividend2;
-                
-                divisionSymbol.appendChild(num1Span);
-                divisionSymbol.appendChild(num2Span);
-                
-                lastRow.appendChild(divisorElement);
-                lastRow.appendChild(divisionSymbol);
-            }
-            
-            divisionArea.appendChild(lastRow);
-        }
-        
-        // 檢查除數
-        function checkDivisor() {
-            if (calculationComplete) return;
-            
-            const divisor = parseInt(currentInput);
-            
-            if (isNaN(divisor) || divisor < 2) {
-                showFeedback('請輸入有效的除數（大於1）！', false);
-                return;
-            }
-            
-            // 檢查是否能同時整除兩個數
-            if (currentNum1 % divisor !== 0 || currentNum2 % divisor !== 0) {
-                showFeedback(`${divisor} 不能同時整除 ${currentNum1} 和 ${currentNum2}，請嘗試其他除數！`, false);
-                return;
-            }
-            
-            // 有效的除數
-            divisors.push(divisor);
-            
-            // 計算商
-            const quotient1 = currentNum1 / divisor;
-            const quotient2 = currentNum2 / divisor;
-            
-            steps.push({
-                divisor: divisor,
-                quotient1: quotient1,
-                quotient2: quotient2
-            });
-            
-            // 更新當前數字
-            currentNum1 = quotient1;
-            currentNum2 = quotient2;
-            
-            showFeedback(`正確！請繼續選擇下一個除數。`, true);
-            
-            // 重新渲染短除式
-            renderDivision();
-            updateSteps();
-            
-            // 重置輸入
-            currentInput = '0';
-            updateDisplay();
-        }
-        
-        // 已沒有合適除數
-        function noDivisor() {
-            if (calculationComplete) return;
-            
-            if (areCoprime(currentNum1, currentNum2)) {
-                // 正確判斷互質
-                calculationComplete = true;
-                const hcf = calculateHCF();
-                showFeedback(`正確！${currentNum1} 和 ${currentNum2} 是互質的。計算完成！最大公因數是 ${hcf}。`, true);
-                
-                // 重新渲染短除式（顯示完成狀態）
-                renderDivision();
-                updateSteps();
-            } else {
-                // 錯誤判斷互質
-                showFeedback(`這兩個數還不是互質的！它們還有公因數，請繼續尋找。`, false);
-            }
-        }
-        
-        // 檢查兩個數是否互質
-        function areCoprime(a, b) {
-            // 使用歐幾里得算法
-            while (b !== 0) {
-                const temp = b;
-                b = a % b;
-                a = temp;
-            }
-            return a === 1;
-        }
-        
-        // 計算最大公因數
-        function calculateHCF() {
-            let hcf = 1;
-            divisors.forEach(divisor => {
-                hcf *= divisor;
-            });
-            return hcf;
-        }
-        
-        // 顯示答案 - 使用質因數分解
-        function showAnswer() {
-            // 重置
-            currentNum1 = num1;
-            currentNum2 = num2;
-            divisors = [];
-            steps = [];
-            currentInput = '0';
-            calculationComplete = false;
-            
-            // 計算質因數分解
-            let temp1 = num1;
-            let temp2 = num2;
-            
-            // 使用質數逐步分解
-            const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
-            
-            for (const prime of primes) {
-                while (temp1 % prime === 0 && temp2 % prime === 0) {
-                    divisors.push(prime);
-                    const quotient1 = temp1 / prime;
-                    const quotient2 = temp2 / prime;
-                    steps.push({
-                        divisor: prime,
-                        quotient1: quotient1,
-                        quotient2: quotient2
-                    });
-                    temp1 = quotient1;
-                    temp2 = quotient2;
-                }
-                
-                if (areCoprime(temp1, temp2)) {
+                if (commonFactor === 1) {
                     break;
                 }
+
+                steps.push({
+                    divisor: commonFactor,
+                    nextA: A / commonFactor,
+                    nextB: B / commonFactor
+                });
+
+                A /= commonFactor;
+                B /= commonFactor;
+            }
+
+            return steps;
+        }
+
+        // --- 題目生成邏輯 (包含難度分類) ---
+
+        /**
+         * 根據難度產生題目
+         */
+        function generateProblem() {
+            const difficulty = DOMElements.difficultySelect.value;
+            let numA, numB, gcdValue, steps;
+            let isValid = false;
+
+            // 為了避免死循環，設置最大嘗試次數，雖然理論上這些條件很容易滿足
+            let attempts = 0;
+            const maxAttempts = 500; 
+
+            while (!isValid && attempts < maxAttempts) {
+                attempts++;
+                
+                // 1. 根據難度產生基礎數字範圍
+                if (difficulty === 'easy') {
+                    // 初級: 10-50
+                    numA = Math.floor(Math.random() * 41) + 10;
+                    numB = Math.floor(Math.random() * 41) + 10;
+                } else if (difficulty === 'medium') {
+                    // 中級: 20-100
+                    numA = Math.floor(Math.random() * 81) + 20;
+                    numB = Math.floor(Math.random() * 81) + 20;
+                } else {
+                    // 高級: 50-200
+                    numA = Math.floor(Math.random() * 151) + 50;
+                    numB = Math.floor(Math.random() * 151) + 50;
+                }
+
+                // 2. 基礎檢查：不可相等，GCD 必須 > 1
+                if (numA === numB) continue;
+                gcdValue = findGCD(numA, numB);
+                if (gcdValue <= 1) continue;
+
+                // 3. 預計算步驟
+                steps = calculateShortDivisionSteps(numA, numB);
+                
+                // 4. 根據難度進行特徵篩選
+                if (difficulty === 'easy') {
+                    // 初級條件：
+                    // a) 步驟數 1-2 步
+                    // b) 因子最好是 2, 3, 5, 10 (這裡檢查第一步的因子)
+                    if (steps.length > 2) continue;
+                    
+                    const firstDivisor = steps[0].divisor;
+                    if (![2, 3, 5, 10].includes(firstDivisor)) {
+                         // 如果不是簡單因子，只有 20% 機率保留 (增加一點點變數，但主要保持簡單)
+                         if (Math.random() > 0.2) continue;
+                    }
+                    isValid = true;
+
+                } else if (difficulty === 'medium') {
+                    // 中級條件：
+                    // a) 步驟數 2-3 步 (優先)
+                    // b) 或者 GCD 包含 7, 11 這種因子
+                    if (steps.length < 2 && gcdValue < 10) continue; // 太簡單重骰
+                    isValid = true;
+
+                } else {
+                    // 高級條件：
+                    // a) 步驟數 >= 3
+                    // b) 或者有較大質因數 (>=13)
+                    // c) 或者數字本身很大
+                    const hasLargeFactor = steps.some(s => s.divisor >= 13);
+                    
+                    if (steps.length >= 3 || hasLargeFactor || (numA > 100 && numB > 100)) {
+                        isValid = true;
+                    }
+                }
             }
             
-            // 標記為完成
-            calculationComplete = true;
-            const hcf = calculateHCF();
+            // 如果跑了太多次還沒找到完美符合的 (極端情況)，就用最後一次生成的，避免當機
+            // 但確保 numA > numB 以便視覺化
+            if (numA < numB) {
+                [numA, numB] = [numB, numA];
+            }
+
+            currentProblem.numA = numA;
+            currentProblem.numB = numB;
+            currentProblem.solutionSteps = calculateShortDivisionSteps(numA, numB);
+            currentProblem.currentStepIndex = 0;
+
+            // 重置 UI
+            activeInputId = null;
+            DOMElements.checkBtn.disabled = false;
+            DOMElements.hintBtn.disabled = false;
+            DOMElements.resultArea.classList.add('hidden');
+            hideFeedback();
+            renderProblem();
+        }
+
+        function resetProblem() {
+            if (currentProblem.numA === 0) return;
+
+            currentProblem.currentStepIndex = 0;
+            activeInputId = null; // 重置選取
+            DOMElements.resultArea.classList.add('hidden');
+            hideFeedback();
             
-            // 更新顯示
-            renderDivision();
-            updateSteps();
-            updateDisplay();
+            // 修正：重置時重新啟用按鈕
+            DOMElements.checkBtn.disabled = false;
+            DOMElements.hintBtn.disabled = false;
             
-            showFeedback(`答案：${num1} 和 ${num2} 的最大公因數是 ${hcf}。`, true);
+            renderProblem();
+            showFeedback('題目已重置！請從第一步重新開始。', 'bg-blue-100 text-blue-700');
+        }
+
+        function renderProblem() {
+            const { numA, numB, solutionSteps, currentStepIndex } = currentProblem;
+
+            DOMElements.numA.textContent = numA;
+            DOMElements.numB.textContent = numB;
+            DOMElements.divisionArea.innerHTML = '';
+
+            const divisionContent = document.createDocumentFragment();
+            let tempA = numA;
+            let tempB = numB;
+
+            // 1. 渲染已完成的步驟
+            for (let i = 0; i < currentStepIndex; i++) {
+                const step = solutionSteps[i];
+                
+                divisionContent.appendChild(createDivisionRow(
+                    `<span class="completed-divisor">${step.divisor}</span>`,
+                    `<span class="text-xl text-gray-600 font-medium">${tempA}</span>`,
+                    `<span class="text-xl text-gray-600 font-medium">${tempB}</span>`,
+                    true
+                ));
+                
+                tempA = step.nextA;
+                tempB = step.nextB;
+            }
+
+            // 2. 渲染當前狀態
+            if (currentStepIndex < solutionSteps.length) {
+                
+                divisionContent.appendChild(createDivisionRow(
+                    '<input type="number" id="input-divisor" placeholder="公因" class="input-field text-lg" min="2" readonly />',
+                    `<span class="text-xl font-medium">${tempA}</span>`,
+                    `<span class="text-xl font-medium">${tempB}</span>`,
+                    true 
+                ));
+                
+                divisionContent.appendChild(createDivisionRow(
+                    null, 
+                    '<input type="number" id="input-quotient-a" placeholder="商 A" class="input-field text-lg" readonly />',
+                    '<input type="number" id="input-quotient-b" placeholder="商 B" class="input-field text-lg" readonly />',
+                    false 
+                ));
+
+                DOMElements.divisionArea.appendChild(divisionContent);
+                
+                ['input-divisor', 'input-quotient-a', 'input-quotient-b'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('click', () => {
+                            selectInput(id);
+                        });
+                    }
+                });
+
+                if(!activeInputId) {
+                    selectInput('input-divisor');
+                } else {
+                    selectInput(activeInputId);
+                }
+
+            } else {
+                divisionContent.appendChild(createDivisionRow(
+                    null,
+                    `<span class="text-xl font-medium text-green-700">${tempA}</span>`,
+                    `<span class="text-xl font-medium text-green-700">${tempB}</span>`,
+                    false
+                ));
+                DOMElements.divisionArea.appendChild(divisionContent);
+                showResult();
+            }
         }
         
-        // 顯示反饋
-        function showFeedback(message, isCorrect) {
-            feedback.textContent = message;
-            feedback.className = isCorrect ? 'feedback correct' : 'feedback incorrect';
+        function selectInput(id) {
+            const inputs = document.querySelectorAll('.input-field');
+            inputs.forEach(input => {
+                input.classList.remove('input-selected');
+            });
+
+            const target = document.getElementById(id);
+            if (target) {
+                target.classList.add('input-selected');
+                activeInputId = id;
+            }
         }
-        
-        // 更新步驟
-        function updateSteps() {
-            stepsList.innerHTML = '';
+
+        function createDivisionRow(divisorContent, numAContent, numBContent, hasBottomBorder) {
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'division-step';
+
+            const divisorBox = document.createElement('div');
+            divisorBox.className = `divisor-box ${divisorContent ? '' : 'text-transparent'}`; 
+            if (divisorContent) {
+                divisorBox.innerHTML = divisorContent;
+            }
+            rowDiv.appendChild(divisorBox);
+
+            const quotientRow = document.createElement('div');
+            quotientRow.className = `quotient-row ${hasBottomBorder ? 'active-row' : ''}`; 
             
-            if (divisors.length === 0 && !calculationComplete) {
-                const stepElement = document.createElement('div');
-                stepElement.className = 'step';
-                stepElement.textContent = '請選擇一個能同時整除兩個數的除數。';
-                stepsList.appendChild(stepElement);
+            if (!divisorContent) {
+                quotientRow.style.borderLeftColor = 'transparent';
+            }
+
+            quotientRow.innerHTML = `
+                <div class="w-16 text-center">${numAContent}</div>
+                <div class="w-16 text-center">${numBContent}</div>
+            `;
+            rowDiv.appendChild(quotientRow);
+
+            return rowDiv;
+        }
+
+        function checkStep() {
+            const { solutionSteps, currentStepIndex, numA, numB } = currentProblem;
+            if (currentStepIndex >= solutionSteps.length) {
+                showFeedback('所有步驟已完成！', 'bg-blue-100 text-blue-700');
                 return;
             }
+
+            const inputDivisor = parseInt(document.getElementById('input-divisor')?.value);
+            const inputA = parseInt(document.getElementById('input-quotient-a')?.value);
+            const inputB = parseInt(document.getElementById('input-quotient-b')?.value);
+
+            if (isNaN(inputDivisor) || isNaN(inputA) || isNaN(inputB)) {
+                showFeedback('請輸入有效的數字！', 'bg-red-100 text-red-700');
+                return;
+            }
+
+            // 找出當前的被除數 (從上一步的結果或初始數開始)
+            let currentA = numA;
+            let currentB = numB;
+            for(let i = 0; i < currentStepIndex; i++) {
+                currentA = solutionSteps[i].nextA;
+                currentB = solutionSteps[i].nextB;
+            }
+
+            // 1. 檢查輸入的公因數是否正確 (只要是公因數即可，不一定要最小的)
+            if (currentA % inputDivisor !== 0 || currentB % inputDivisor !== 0) {
+                 showFeedback(`輸入的 ${inputDivisor} 不是 ${currentA} 和 ${currentB} 的公因數。請再試一次！`, 'bg-red-100 text-red-700');
+                 return;
+            }
             
-            steps.forEach((step, index) => {
-                const stepElement = document.createElement('div');
-                stepElement.className = 'step';
-                
-                if (index === 0) {
-                    stepElement.textContent = `第${index+1}步：用 ${step.divisor} 同時除 ${num1} 和 ${num2}，得到 ${step.quotient1} 和 ${step.quotient2}`;
-                } else {
-                    stepElement.textContent = `第${index+1}步：用 ${step.divisor} 同時除 ${steps[index-1].quotient1} 和 ${steps[index-1].quotient2}，得到 ${step.quotient1} 和 ${step.quotient2}`;
-                }
-                
-                stepsList.appendChild(stepElement);
-            });
+            // 2. 檢查商數是否正確
+            const expectedA = currentA / inputDivisor;
+            const expectedB = currentB / inputDivisor;
+
+            if (inputA !== expectedA || inputB !== expectedB) {
+                 showFeedback('商數計算錯誤。請重新計算！', 'bg-red-100 text-red-700');
+                 return;
+            }
+
+            // 3. 更新目前步驟為使用者的輸入 (動態調整)
+            // 不論系統原本預期什麼，我們都接受使用者的正確輸入
+            currentProblem.solutionSteps[currentStepIndex] = {
+                divisor: inputDivisor,
+                nextA: expectedA,
+                nextB: expectedB
+            };
+
+            // 4. 基於新的商數，重新計算剩餘步驟
+            const newRemainingSteps = calculateShortDivisionSteps(expectedA, expectedB);
             
-            if (calculationComplete) {
-                const finalStep = document.createElement('div');
-                finalStep.className = 'step';
-                
-                if (divisors.length > 0) {
-                    // 顯示最大公因數的計算過程
-                    const multiplication = divisors.join(' × ');
-                    finalStep.innerHTML = `完成！${currentNum1} 和 ${currentNum2} 已經互質。<br>
-                                          最大公因數 = ${multiplication} = <strong>${calculateHCF()}</strong>`;
-                } else {
-                    finalStep.textContent = `完成！${currentNum1} 和 ${currentNum2} 已經互質。最大公因數是 1`;
-                }
-                
-                stepsList.appendChild(finalStep);
+            // 更新 solutionSteps：保留直到目前的步驟，並接上新計算的剩餘步驟
+            currentProblem.solutionSteps = [
+                ...currentProblem.solutionSteps.slice(0, currentStepIndex + 1),
+                ...newRemainingSteps
+            ];
+
+            // 推進到下一步
+            currentProblem.currentStepIndex++;
+            activeInputId = null;
+            showFeedback('步驟正確！繼續下一輪短除法。', 'bg-green-100 text-green-700');
+            renderProblem();
+        }
+
+        function showHint() {
+            const { solutionSteps, currentStepIndex, numA, numB } = currentProblem;
+            
+            if (currentStepIndex >= solutionSteps.length) {
+                showResult(true);
+                return;
+            }
+
+            const correctStep = solutionSteps[currentStepIndex];
+            
+            let currentA = numA;
+            let currentB = numB;
+            for(let i = 0; i < currentStepIndex; i++) {
+                currentA = solutionSteps[i].nextA;
+                currentB = solutionSteps[i].nextB;
+            }
+
+            const hintMsg = `
+                <p><strong>提示：</strong></p>
+                <ul class="list-disc list-inside text-left">
+                    <li>${currentA} 和 ${currentB} 的最小公因數是 <strong>${correctStep.divisor}</strong>。</li>
+                    <li>新的商數分別是 ${currentA} ÷ ${correctStep.divisor} = <strong>${correctStep.nextA}</strong> 和 ${currentB} ÷ ${correctStep.divisor} = <strong>${correctStep.nextB}</strong>。</li>
+                </ul>
+            `;
+            showFeedback(hintMsg, 'bg-yellow-100 text-yellow-700', false);
+
+            document.getElementById('input-divisor').value = correctStep.divisor;
+            document.getElementById('input-quotient-a').value = correctStep.nextA;
+            document.getElementById('input-quotient-b').value = correctStep.nextB;
+
+            DOMElements.checkBtn.disabled = true;
+            setTimeout(() => {
+                currentProblem.currentStepIndex++;
+                activeInputId = null;
+                DOMElements.checkBtn.disabled = false;
+                hideFeedback();
+                renderProblem();
+            }, 2000);
+        }
+
+        function showResult(isHint = false) {
+            DOMElements.checkBtn.disabled = true;
+            DOMElements.hintBtn.disabled = true;
+
+            // 計算所有公因數
+            const divisors = currentProblem.solutionSteps.map(step => step.divisor);
+            
+            // 計算最終 GCD (HCF)
+            const gcd = divisors.reduce((acc, val) => acc * val, 1);
+            
+            // 構建顯示字串，例如 "2 × 3 = 6"
+            let resultText = "";
+            if (divisors.length > 1) {
+                resultText = `${divisors.join(' × ')} = ${gcd}`;
+            } else {
+                resultText = `${gcd}`;
+            }
+
+            // 更新 DOM
+            DOMElements.finalGCD.textContent = resultText;
+            DOMElements.resultArea.classList.remove('hidden');
+
+            if (isHint) {
+                DOMElements.feedbackMessage.textContent = '步驟完成！這就是最終答案。';
+                DOMElements.feedbackMessage.className = 'text-lg font-bold text-center text-blue-600';
+                showFeedback('已顯示完整答案。請點擊「產生新題目」開始下一題。', 'bg-blue-100 text-blue-700');
+            } else {
+                DOMElements.feedbackMessage.textContent = '恭喜！您已成功完成短除法步驟！';
+                DOMElements.feedbackMessage.className = 'text-lg font-bold text-center text-green-600';
             }
         }
-        
-        // 重置當前問題
-        function resetProblem() {
-            currentNum1 = num1;
-            currentNum2 = num2;
-            divisors = [];
-            steps = [];
-            currentInput = '0';
-            calculationComplete = false;
-            
-            renderDivision();
-            updateSteps();
-            updateDisplay();
-            
-            feedback.textContent = '';
-            feedback.className = 'feedback';
+
+        function showFeedback(message, className, isSimple = true) {
+            DOMElements.feedback.className = `mt-4 p-3 rounded-lg text-center font-medium transition-all duration-300 opacity-100 h-auto ${className}`;
+            if (isSimple) {
+                DOMElements.feedback.textContent = message;
+            } else {
+                DOMElements.feedback.innerHTML = message;
+            }
         }
+
+        function hideFeedback() {
+            DOMElements.feedback.className = 'mt-4 p-3 rounded-lg text-center font-medium transition-all duration-300 opacity-0 h-0 overflow-hidden';
+        }
+
+        // --- 數字鍵盤邏輯 ---
         
-        // 事件監聽
-        newProblemButton.addEventListener('click', generateProblem);
-        showAnswerButton.addEventListener('click', showAnswer);
-        resetButton.addEventListener('click', resetProblem);
-        
-        // 初始化
-        init();
+        const keypadKeys = [
+            '7', '8', '9',
+            '4', '5', '6',
+            '1', '2', '3',
+            'C', '0', 'Check'
+        ];
+
+        function setupKeypad() {
+            DOMElements.keypad.innerHTML = '';
+            keypadKeys.forEach(key => {
+                const button = document.createElement('button');
+                button.className = 'keypad-btn';
+                button.textContent = key;
+                button.setAttribute('data-key', key);
+
+                if (key === 'C' || key === 'Check') {
+                    button.classList.add('action-btn');
+                }
+                
+                if (key === 'Check') {
+                    button.classList.add('check-btn');
+                }
+
+                if (key === '') {
+                    button.classList.add('invisible', 'pointer-events-none');
+                }
+
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    handleKeypadClick(key);
+                });
+                DOMElements.keypad.appendChild(button);
+            });
+        }
+
+        function handleKeypadClick(key) {
+            if (key === 'Check') {
+                DOMElements.checkBtn.click();
+                return;
+            }
+
+            if (!activeInputId) {
+                showFeedback('請先點擊左側的輸入框，再使用數字鍵盤輸入！', 'bg-yellow-100 text-yellow-700');
+                return;
+            }
+
+            const targetInput = document.getElementById(activeInputId);
+            if (!targetInput) return;
+
+            const currentValue = targetInput.value;
+
+            switch (key) {
+                case 'C':
+                    targetInput.value = '';
+                    break;
+                default:
+                    if (!isNaN(parseInt(key)) && key !== '') {
+                        if (currentValue.length < 3) {
+                            targetInput.value += key;
+                        }
+                    }
+                    break;
+            }
+        }
+
+        // --- 初始化 ---
+        DOMElements.generateBtn.addEventListener('click', generateProblem);
+        DOMElements.resetBtn.addEventListener('click', resetProblem);
+        DOMElements.checkBtn.addEventListener('click', checkStep);
+        DOMElements.hintBtn.addEventListener('click', showHint);
+
+        setupKeypad();
+        generateProblem();
     </script>
 </body>
 </html>
